@@ -1,0 +1,14 @@
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/obj/Debug/net10.0/Task1_6_Strategy.GeneratedMSBuildEditorConfig.editorconfig
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/obj/Debug/net10.0/Task1_6_Strategy.AssemblyInfoInputs.cache
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/obj/Debug/net10.0/Task1_6_Strategy.AssemblyInfo.cs
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/obj/Debug/net10.0/Task1_6_Strategy.csproj.CoreCompileInputs.cache
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/bin/Debug/net10.0/Task1_6_Strategy
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/bin/Debug/net10.0/Task1_6_Strategy.deps.json
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/bin/Debug/net10.0/Task1_6_Strategy.runtimeconfig.json
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/bin/Debug/net10.0/Task1_6_Strategy.dll
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/bin/Debug/net10.0/Task1_6_Strategy.pdb
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/obj/Debug/net10.0/Task1_6_Strategy.dll
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/obj/Debug/net10.0/refint/Task1_6_Strategy.dll
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/obj/Debug/net10.0/Task1_6_Strategy.pdb
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/obj/Debug/net10.0/Task1_6_Strategy.genruntimeconfig.cache
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task1_6_Strategy/obj/Debug/net10.0/ref/Task1_6_Strategy.dll

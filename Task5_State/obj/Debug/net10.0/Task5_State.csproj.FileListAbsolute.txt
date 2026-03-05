@@ -1,0 +1,14 @@
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/bin/Debug/net10.0/Task5_State
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/bin/Debug/net10.0/Task5_State.deps.json
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/bin/Debug/net10.0/Task5_State.runtimeconfig.json
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/bin/Debug/net10.0/Task5_State.dll
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/bin/Debug/net10.0/Task5_State.pdb
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/obj/Debug/net10.0/Task5_State.GeneratedMSBuildEditorConfig.editorconfig
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/obj/Debug/net10.0/Task5_State.AssemblyInfoInputs.cache
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/obj/Debug/net10.0/Task5_State.AssemblyInfo.cs
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/obj/Debug/net10.0/Task5_State.csproj.CoreCompileInputs.cache
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/obj/Debug/net10.0/Task5_State.dll
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/obj/Debug/net10.0/refint/Task5_State.dll
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/obj/Debug/net10.0/Task5_State.pdb
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/obj/Debug/net10.0/Task5_State.genruntimeconfig.cache
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task5_State/obj/Debug/net10.0/ref/Task5_State.dll

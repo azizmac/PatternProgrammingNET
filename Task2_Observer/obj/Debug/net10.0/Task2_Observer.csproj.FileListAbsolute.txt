@@ -1,0 +1,14 @@
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/bin/Debug/net10.0/Task2_Observer
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/bin/Debug/net10.0/Task2_Observer.deps.json
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/bin/Debug/net10.0/Task2_Observer.runtimeconfig.json
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/bin/Debug/net10.0/Task2_Observer.dll
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/bin/Debug/net10.0/Task2_Observer.pdb
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/obj/Debug/net10.0/Task2_Observer.GeneratedMSBuildEditorConfig.editorconfig
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/obj/Debug/net10.0/Task2_Observer.AssemblyInfoInputs.cache
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/obj/Debug/net10.0/Task2_Observer.AssemblyInfo.cs
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/obj/Debug/net10.0/Task2_Observer.csproj.CoreCompileInputs.cache
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/obj/Debug/net10.0/Task2_Observer.dll
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/obj/Debug/net10.0/refint/Task2_Observer.dll
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/obj/Debug/net10.0/Task2_Observer.pdb
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/obj/Debug/net10.0/Task2_Observer.genruntimeconfig.cache
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task2_Observer/obj/Debug/net10.0/ref/Task2_Observer.dll

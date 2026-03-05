@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Паттерны проектирования — C# .NET</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@400;700;900&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --panel: #111118;
+    --border: #1e1e2e;
+    --accent1: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --accent5: #ef4444;
+    --accent6: #ec4899;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0d1117;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1300px; margin: 0 auto; padding: 40px 24px; position: relative; z-index: 1; }
+
+  header { text-align: center; margin-bottom: 60px; }
+  header h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.6rem, 4vw, 3rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  header p { color: var(--muted); font-size: 0.85rem; }
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent1)22, var(--accent2)22);
+    border: 1px solid var(--accent1)55;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    margin: 6px 4px;
+    color: var(--accent2);
+  }
+
+  /* Tab navigation */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 32px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent1) transparent;
+  }
+  .tab {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .tab:hover { border-color: var(--accent1)88; color: var(--text); }
+  .tab.active {
+    background: linear-gradient(135deg, var(--accent1)33, var(--accent2)22);
+    border-color: var(--accent1);
+    color: white;
+  }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Section header */
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 32px;
+    padding: 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .pattern-icon { font-size: 3rem; line-height: 1; }
+  .section-header h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .section-header p { color: var(--muted); font-size: 0.8rem; line-height: 1.6; max-width: 600px; }
+
+  /* Diagram container */
+  .diagram-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+  }
+  .diagram-wrap h3 {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  /* UML-style boxes */
+  .uml-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin: 12px 0; }
+  .uml-box {
+    background: var(--code-bg);
+    border-radius: 8px;
+    overflow: hidden;
+    min-width: 160px;
+    flex: 1;
+    max-width: 260px;
+  }
+  .uml-header {
+    padding: 8px 14px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .uml-body { padding: 10px 14px; font-size: 0.7rem; color: var(--muted); }
+  .uml-body div { padding: 2px 0; border-top: 1px solid var(--border); }
+  .uml-body div:first-child { border-top: none; }
+  .uml-abstract { font-style: italic; }
+  .uml-interface .uml-header { background: var(--accent2)33; color: var(--accent2); }
+  .uml-abstract-class .uml-header { background: var(--accent1)33; color: var(--accent1); }
+  .uml-concrete .uml-header { background: var(--accent3)22; color: var(--accent3); }
+  .uml-context .uml-header { background: var(--accent4)22; color: var(--accent4); }
+  .uml-state .uml-header { background: var(--accent6)22; color: var(--accent6); }
+
+  /* Arrow */
+  .arrow {
+    display: flex;
+    align-items: center;
+    color: var(--muted);
+    font-size: 1.4rem;
+    padding: 0 4px;
+    align-self: center;
+  }
+  .arrow-down { text-align: center; font-size: 1.4rem; color: var(--muted); margin: 4px auto; }
+
+  /* Code block */
+  .code-wrap {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .code-lang {
+    background: var(--accent1)33;
+    color: var(--accent1);
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+  }
+  pre {
+    padding: 20px;
+    font-size: 0.72rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    color: #abb2bf;
+  }
+  .kw { color: #c678dd; }
+  .type { color: #e5c07b; }
+  .str { color: #98c379; }
+  .cm { color: #5c6370; font-style: italic; }
+  .fn { color: #61afef; }
+  .num { color: #d19a66; }
+  .prop { color: #e06c75; }
+
+  /* State machine diagram */
+  .state-machine {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    padding: 20px;
+  }
+  .state-node {
+    background: var(--code-bg);
+    border: 2px solid var(--border);
+    border-radius: 50px;
+    padding: 10px 22px;
+    font-size: 0.78rem;
+    text-align: center;
+    position: relative;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .state-node.active-state {
+    border-color: var(--accent3);
+    box-shadow: 0 0 20px var(--accent3)44;
+    color: var(--accent3);
+  }
+  .state-node.dead { border-color: var(--accent5); color: var(--accent5); }
+  .state-node.idle { border-color: var(--accent2); color: var(--accent2); }
+  .state-node.patrol { border-color: var(--accent4); color: var(--accent4); }
+  .state-node.chase { border-color: var(--accent6); color: var(--accent6); }
+  .state-node.attack { border-color: var(--accent1); color: var(--accent1); }
+
+  .transitions {
+    background: var(--code-bg);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+  .transition-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.72rem;
+  }
+  .transition-row:first-child { border-top: none; }
+  .from { color: var(--accent2); min-width: 120px; }
+  .event { color: var(--accent4); min-width: 180px; }
+  .to { color: var(--accent3); }
+
+  /* Decorator chain */
+  .decorator-chain {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+  .dec-node {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 0.72rem;
+    position: relative;
+  }
+  .dec-arrow {
+    color: var(--accent2);
+    font-size: 1.2rem;
+    padding: 0 4px;
+  }
+  .size-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+  }
+  .size-s { background: var(--accent3)22; color: var(--accent3); }
+  .size-m { background: var(--accent4)22; color: var(--accent4); }
+  .size-l { background: var(--accent5)22; color: var(--accent5); }
+
+  /* Chat demo */
+  .chat-demo {
+    background: var(--code-bg);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+  .chat-room-header {
+    padding: 10px 16px;
+    background: var(--accent2)22;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--accent2);
+  }
+  .chat-messages { padding: 12px 16px; max-height: 260px; overflow-y: auto; }
+  .chat-msg {
+    padding: 6px 0;
+    font-size: 0.72rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+  }
+  .chat-msg:first-child { border-top: none; }
+  .msg-sender { color: var(--accent2); min-width: 80px; }
+  .msg-sender.bot { color: var(--accent6); }
+  .msg-sender.system { color: var(--muted); font-style: italic; }
+  .msg-text { color: var(--text); }
+
+  /* Command table */
+  .cmd-table { width: 100%; border-collapse: collapse; font-size: 0.73rem; }
+  .cmd-table th {
+    padding: 8px 14px;
+    text-align: left;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .cmd-table td { padding: 8px 14px; border-top: 1px solid var(--border)88; }
+  .cmd-table tr:hover td { background: var(--accent1)0a; }
+
+  /* Grid 2-col */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 768px) { .grid2 { grid-template-columns: 1fr; } .uml-box { max-width: 100%; } }
+
+  /* Highlight rule */
+  .highlight-box {
+    background: linear-gradient(135deg, var(--accent1)11, var(--accent2)08);
+    border: 1px solid var(--accent1)44;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 0.78rem;
+    line-height: 1.7;
+  }
+  .highlight-box strong { color: var(--accent2); }
+
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Паттерны проектирования</h1>
+  <p>C# .NET 10.0 · Реализация 6 заданий · Луковая архитектура: Domain / Application / Infrastructure / API</p>
+  <div style="margin-top:12px">
+    <span class="badge">Strategy</span>
+    <span class="badge">Observer</span>
+    <span class="badge">Decorator</span>
+    <span class="badge">Command</span>
+    <span class="badge">State</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">№1+6 Strategy</div>
+  <div class="tab" onclick="showTab(1)">№2 Observer</div>
+  <div class="tab" onclick="showTab(2)">№3 Decorator</div>
+  <div class="tab" onclick="showTab(3)">№4 Command</div>
+  <div class="tab" onclick="showTab(4)">№5 State</div>
+</div>
+
+<!-- Раздел: задание 1+6 (Strategy) -->
+<div class="panel active" id="tab0">
+  <div class="section-header">
+    <div class="pattern-icon">S</div>
+    <div>
+      <h2>Strategy — Персонажи, оружие и броня</h2>
+      <p>Задания №1 и №6. Луковая архитектура: Application/IWeapon.cs, Application/IArmor.cs — интерфейсы стратегий; Domain/Character.cs, Domain/Warrior.cs, Domain/Archer.cs, Domain/Mage.cs — сущности; Infrastructure/ — реализации оружия и брони; Program.cs — API. Каждый персонаж может менять оружие в ходе игры. Эффективность брони зависит от типа входящего оружия (задание 6 — расширение Strategy).</p>
+    </div>
+  </div>
+
+  <div class="diagram-wrap">
+    <h3>UML-диаграмма классов</h3>
+    <div class="uml-row">
+      <div class="uml-box uml-interface">
+        <div class="uml-header">«interface» IWeapon</div>
+        <div class="uml-body">
+          <div>+ Name: string</div>
+          <div>+ AttackPower: int</div>
+          <div>+ Attack(): void</div>
+          <div>+ GetDamageMultiplier(): double</div>
+        </div>
+      </div>
+      <div class="uml-box uml-interface">
+        <div class="uml-header">«interface» IArmor</div>
+        <div class="uml-body">
+          <div>+ Name: string</div>
+          <div>+ GetDefenseAgainst(IWeapon): double</div>
+          <div>+ ShowDefense(IWeapon): void</div>
+        </div>
+      </div>
+      <div class="uml-box uml-abstract-class">
+        <div class="uml-header">«abstract» Character</div>
+        <div class="uml-body">
+          <div>+ Name: string</div>
+          <div>+ Health: int</div>
+          <div>- weapon: IWeapon</div>
+          <div>- armor: IArmor</div>
+          <div>+ SetWeapon(IWeapon)</div>
+          <div>+ SetArmor(IArmor)</div>
+          <div>+ PerformAttack()</div>
+          <div>+ TakeDamage(IWeapon)</div>
+          <div class="uml-abstract">+ Display(): abstract</div>
+        </div>
+      </div>
+    </div>
+    <div class="uml-row">
+      <div class="uml-box uml-concrete">
+        <div class="uml-header">Sword / Bow / MagicStaff / Axe</div>
+        <div class="uml-body">
+          <div>Infrastructure/ · implements IWeapon</div>
+          <div>AttackPower: 30 / 20 / 50 / 40</div>
+          <div>Multiplier: 1.0 / 1.2 / 1.5 / 0.9</div>
+        </div>
+      </div>
+      <div class="uml-box uml-concrete">
+        <div class="uml-header">PlateArmor / LeatherArmor / MagicShield</div>
+        <div class="uml-body">
+          <div>Infrastructure/ · implements IArmor</div>
+          <div>Защита зависит от IWeapon</div>
+          <div>Латы: хорошо vs физика</div>
+          <div>Щит: хорошо vs магия</div>
+        </div>
+      </div>
+      <div class="uml-box uml-concrete">
+        <div class="uml-header">Warrior / Archer / Mage</div>
+        <div class="uml-body">
+          <div>Domain/ · extends Character</div>
+          <div>HP: 150 / 100 / 80</div>
+          <div>Дефолтное оружие и броня</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="highlight-box">
+        <strong>Суть паттерна:</strong> оружие и броня — отдельные стратегии, 
+        инкапсулированные в интерфейсах. Персонаж делегирует атаку объекту IWeapon, 
+        а расчёт защиты — объекту IArmor. Замена оружия = смена стратегии во время выполнения.
+      </div>
+      <div class="diagram-wrap">
+        <h3>Матрица эффективности брони</h3>
+        <table class="cmd-table">
+          <tr><th>Броня \ Оружие</th><th>Меч</th><th>Лук</th><th>Посох</th><th>Топор</th></tr>
+          <tr><td>Латные доспехи</td><td style="color:#10b981">70%</td><td style="color:#10b981">70%</td><td style="color:#ef4444">20%</td><td style="color:#10b981">70%</td></tr>
+          <tr><td>Кожаная броня</td><td style="color:#f59e0b">35%</td><td style="color:#f59e0b">50%</td><td style="color:#ef4444">30%</td><td style="color:#f59e0b">35%</td></tr>
+          <tr><td>Магический щит</td><td style="color:#ef4444">25%</td><td style="color:#ef4444">25%</td><td style="color:#10b981">85%</td><td style="color:#ef4444">25%</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <span>Application/IWeapon.cs · Application/IArmor.cs</span>
+        <span class="code-lang">C#</span>
+      </div>
+      <pre><span class="cm">// Интерфейс стратегии оружия</span>
+<span class="kw">public interface</span> <span class="type">IWeapon</span> {
+  <span class="type">string</span> <span class="prop">Name</span> { <span class="kw">get</span>; }
+  <span class="type">int</span> <span class="prop">AttackPower</span> { <span class="kw">get</span>; }
+  <span class="type">void</span> <span class="fn">Attack</span>();
+  <span class="type">double</span> <span class="fn">GetDamageMultiplier</span>();
+}
+
+<span class="cm">// Интерфейс брони (задание 6)</span>
+<span class="kw">public interface</span> <span class="type">IArmor</span> {
+  <span class="type">double</span> <span class="fn">GetDefenseAgainst</span>(<span class="type">IWeapon</span> weapon);
+}
+
+<span class="cm">// Персонаж делегирует поведение стратегиям</span>
+<span class="kw">public abstract class</span> <span class="type">Character</span> {
+  <span class="kw">protected</span> <span class="type">IWeapon</span> weapon;
+  <span class="kw">protected</span> <span class="type">IArmor</span>  armor;
+
+  <span class="cm">// ← Смена стратегии в runtime!</span>
+  <span class="kw">public void</span> <span class="fn">SetWeapon</span>(<span class="type">IWeapon</span> w) => weapon = w;
+
+  <span class="kw">public void</span> <span class="fn">TakeDamage</span>(<span class="type">IWeapon</span> attackerWeapon) {
+    <span class="type">int</span> raw = (<span class="type">int</span>)(attackerWeapon.<span class="prop">AttackPower</span>
+            * attackerWeapon.<span class="fn">GetDamageMultiplier</span>());
+    <span class="type">double</span> reduction =
+        armor?.<span class="fn">GetDefenseAgainst</span>(attackerWeapon) ?? <span class="num">0</span>;
+    <span class="type">int</span> actual = (<span class="type">int</span>)(raw * (<span class="num">1</span> - reduction));
+    Health -= actual;
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- Раздел: задание 2 (Observer) -->
+<div class="panel" id="tab1">
+  <div class="section-header">
+    <div class="pattern-icon">O</div>
+    <div>
+      <h2>Observer — Чат-комната</h2>
+      <p>Задание №2. Луковая архитектура: Application/IObserver.cs, Application/ISubject.cs — интерфейсы; Domain/ChatRoom.cs — Subject; Infrastructure/ChatUser.cs, Infrastructure/ChatBot.cs — конкретные Observer'ы; Program.cs — API. При отправке сообщения ChatRoom уведомляет всех подписчиков. Поддерживается динамическое подключение/отключение.</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="diagram-wrap">
+        <h3>Структура паттерна</h3>
+        <div class="uml-row">
+          <div class="uml-box uml-interface">
+            <div class="uml-header">«interface» ISubject</div>
+            <div class="uml-body">
+              <div>+ Subscribe(IObserver)</div>
+              <div>+ Unsubscribe(IObserver)</div>
+              <div>+ NotifyAll(sender, msg)</div>
+            </div>
+          </div>
+          <div class="uml-box uml-interface">
+            <div class="uml-header">«interface» IObserver</div>
+            <div class="uml-body">
+              <div>+ Username: string</div>
+              <div>+ Update(sender, msg)</div>
+            </div>
+          </div>
+        </div>
+        <div class="uml-row" style="margin-top:8px">
+          <div class="uml-box uml-context">
+            <div class="uml-header">ChatRoom : ISubject</div>
+            <div class="uml-body">
+              <div>- _subscribers: List</div>
+              <div>- _history: List</div>
+              <div>+ SendMessage()</div>
+              <div>+ ShowHistory()</div>
+            </div>
+          </div>
+          <div class="uml-box uml-concrete">
+            <div class="uml-header">ChatUser : IObserver</div>
+            <div class="uml-body">
+              <div>- _inbox: List</div>
+              <div>+ Send(message)</div>
+              <div>+ Join() / Leave()</div>
+            </div>
+          </div>
+          <div class="uml-box uml-concrete">
+            <div class="uml-header">ChatBot : IObserver</div>
+            <div class="uml-body">
+              <div>- _responses: Dict</div>
+              <div>+ Update() → авторответ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="chat-demo">
+        <div class="chat-room-header">Чат «Общий» — демонстрация</div>
+        <div class="chat-messages">
+          <div class="chat-msg"><span class="msg-sender system">СИСТЕМА</span><span class="msg-text">HelpBot присоединился к чату</span></div>
+          <div class="chat-msg"><span class="msg-sender system">СИСТЕМА</span><span class="msg-text">Алиса присоединилась к чату</span></div>
+          <div class="chat-msg"><span class="msg-sender system">СИСТЕМА</span><span class="msg-text">Боб присоединился к чату</span></div>
+          <div class="chat-msg"><span class="msg-sender" style="color:#61afef">Алиса</span><span class="msg-text">Привет всем!</span></div>
+          <div class="chat-msg"><span class="msg-sender bot">HelpBot</span><span class="msg-text">Привет! Я бот, чем могу помочь?</span></div>
+          <div class="chat-msg"><span class="msg-sender" style="color:#e5c07b">Боб</span><span class="msg-text">Привет, Алиса!</span></div>
+          <div class="chat-msg"><span class="msg-sender" style="color:#61afef">Алиса</span><span class="msg-text">Помощь</span></div>
+          <div class="chat-msg"><span class="msg-sender bot">HelpBot</span><span class="msg-text">Доступные команды: привет, время, помощь</span></div>
+          <div class="chat-msg"><span class="msg-sender system">СИСТЕМА</span><span class="msg-text">Чарли присоединился к чату</span></div>
+          <div class="chat-msg"><span class="msg-sender" style="color:#c678dd">Чарли</span><span class="msg-text">Всем привет, я новенький!</span></div>
+          <div class="chat-msg"><span class="msg-sender system">СИСТЕМА</span><span class="msg-text">Боб покинул чат</span></div>
+          <div class="chat-msg"><span class="msg-sender" style="color:#61afef">Алиса</span><span class="msg-text">Боб, ты здесь?</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="code-wrap" style="margin-top:20px">
+    <div class="code-header"><span>Application/IObserver.cs · Infrastructure/ChatRoom.cs</span><span class="code-lang">C#</span></div>
+    <pre><span class="kw">public class</span> <span class="type">ChatRoom</span> : <span class="type">ISubject</span> {
+  <span class="kw">private</span> <span class="type">List</span>&lt;<span class="type">IObserver</span>&gt; _subscribers = <span class="kw">new</span>();
+
+  <span class="kw">public void</span> <span class="fn">NotifyAll</span>(<span class="type">string</span> sender, <span class="type">string</span> message) {
+    <span class="kw">foreach</span> (<span class="kw">var</span> sub <span class="kw">in</span> _subscribers)
+      <span class="kw">if</span> (sub.<span class="prop">Username</span> != sender)   <span class="cm">// не себе</span>
+        sub.<span class="fn">Update</span>(sender, message);
+  }
+}
+
+<span class="kw">public class</span> <span class="type">ChatBot</span> : <span class="type">IObserver</span> {
+  <span class="kw">private</span> <span class="type">Dictionary</span>&lt;<span class="type">string</span>, <span class="type">string</span>&gt; _responses;
+
+  <span class="kw">public void</span> <span class="fn">Update</span>(<span class="type">string</span> sender, <span class="type">string</span> msg) {
+    <span class="kw">foreach</span> (<span class="kw">var</span> kv <span class="kw">in</span> _responses)
+      <span class="kw">if</span> (msg.ToLower().<span class="fn">Contains</span>(kv.Key))
+        _room.<span class="fn">SendMessage</span>(<span class="prop">Username</span>, kv.Value);
+  }
+}</pre>
+  </div>
+</div>
+
+<!-- Раздел: задание 3 (Decorator) -->
+<div class="panel" id="tab2">
+  <div class="section-header">
+    <div class="pattern-icon">D</div>
+    <div>
+      <h2>Decorator — Кофейня с размерами порций</h2>
+      <p>Задание №3. Луковая архитектура: Domain/CupSize.cs — перечисление размеров; Application/Beverage.cs — абстрактный контракт напитка; Infrastructure/ — конкретные напитки (Espresso, HouseBlend, DarkRoast) и декораторы (Soy, Whip, Mocha); Program.cs — API. Стоимость каждой добавки рассчитывается в зависимости от размера: S/M/L.</p>
+    </div>
+  </div>
+
+  <div class="diagram-wrap">
+    <h3>Цепочки декораторов</h3>
+    <div style="margin-bottom:16px">
+      <div style="font-size:0.72rem; color:var(--muted); margin-bottom:8px">Espresso S</div>
+      <div class="decorator-chain">
+        <div class="dec-node" style="border-color:var(--accent3)">Espresso <span class="size-badge size-s">S</span></div>
+        <span class="dec-arrow"> = </span>
+        <div class="dec-node" style="border-color:var(--accent3);color:var(--accent3)">$1.49</div>
+      </div>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="font-size:0.72rem; color:var(--muted); margin-bottom:8px">Espresso M + Mocha</div>
+      <div class="decorator-chain">
+        <div class="dec-node">Espresso <span class="size-badge size-m">M</span></div>
+        <span class="dec-arrow">→</span>
+        <div class="dec-node" style="border-color:var(--accent6)">Mocha <span class="size-badge size-m">+$0.20</span></div>
+        <span class="dec-arrow"> = </span>
+        <div class="dec-node" style="border-color:var(--accent6);color:var(--accent6)">$2.19</div>
+      </div>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="font-size:0.72rem; color:var(--muted); margin-bottom:8px">HouseBlend L + Soy + Whip + Whip</div>
+      <div class="decorator-chain">
+        <div class="dec-node">HouseBlend <span class="size-badge size-l">L</span></div>
+        <span class="dec-arrow">→</span>
+        <div class="dec-node" style="border-color:var(--accent4)">Soy <span class="size-badge size-l">+$0.20</span></div>
+        <span class="dec-arrow">→</span>
+        <div class="dec-node" style="border-color:var(--accent2)">Whip <span class="size-badge size-l">+$0.18</span></div>
+        <span class="dec-arrow">→</span>
+        <div class="dec-node" style="border-color:var(--accent2)">Whip <span class="size-badge size-l">+$0.18</span></div>
+        <span class="dec-arrow"> = </span>
+        <div class="dec-node" style="border-color:var(--accent1);color:var(--accent1)">$1.85</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:0.72rem; color:var(--muted); margin-bottom:8px">DarkRoast S + Mocha + Soy</div>
+      <div class="decorator-chain">
+        <div class="dec-node">DarkRoast <span class="size-badge size-s">S</span></div>
+        <span class="dec-arrow">→</span>
+        <div class="dec-node" style="border-color:var(--accent6)">Mocha <span class="size-badge size-s">+$0.15</span></div>
+        <span class="dec-arrow">→</span>
+        <div class="dec-node" style="border-color:var(--accent4)">Soy <span class="size-badge size-s">+$0.10</span></div>
+        <span class="dec-arrow"> = </span>
+        <div class="dec-node" style="border-color:var(--accent3);color:var(--accent3)">$1.34</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="diagram-wrap">
+      <h3>Ценовая таблица добавок по размеру</h3>
+      <table class="cmd-table">
+        <tr><th>Добавка</th><th>Small</th><th>Medium</th><th>Large</th></tr>
+        <tr><td>Soy</td><td style="color:#10b981">$0.10</td><td style="color:#f59e0b">$0.15</td><td style="color:#ef4444">$0.20</td></tr>
+        <tr><td>Whip</td><td style="color:#10b981">$0.08</td><td style="color:#f59e0b">$0.13</td><td style="color:#ef4444">$0.18</td></tr>
+        <tr><td>Mocha</td><td style="color:#10b981">$0.15</td><td style="color:#f59e0b">$0.20</td><td style="color:#ef4444">$0.25</td></tr>
+      </table>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header"><span>Application/Beverage.cs · Infrastructure/Soy.cs</span><span class="code-lang">C#</span></div>
+      <pre><span class="kw">public abstract class</span> <span class="type">Beverage</span> {
+  <span class="kw">protected</span> <span class="type">CupSize</span> size = <span class="type">CupSize</span>.Medium;
+  <span class="kw">public</span> <span class="type">CupSize</span> <span class="fn">GetSize</span>() => size;
+  <span class="kw">public void</span> <span class="fn">SetSize</span>(<span class="type">CupSize</span> s) => size = s;
+  <span class="kw">public abstract double</span> <span class="fn">Cost</span>();
+}
+
+<span class="cm">// Добавка знает о размере</span>
+<span class="kw">public class</span> <span class="type">Soy</span> : <span class="type">CondimentDecorator</span> {
+  <span class="kw">public override double</span> <span class="fn">Cost</span>() {
+    <span class="type">double</span> extra = size <span class="kw">switch</span> {
+      <span class="type">CupSize</span>.Small  => <span class="num">0.10</span>,
+      <span class="type">CupSize</span>.Medium => <span class="num">0.15</span>,
+      <span class="type">CupSize</span>.Large  => <span class="num">0.20</span>,
+      _ => <span class="num">0.15</span>
+    };
+    <span class="kw">return</span> extra + beverage.<span class="fn">Cost</span>();
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- Раздел: задание 4 (Command) -->
+<div class="panel" id="tab3">
+  <div class="section-header">
+    <div class="pattern-icon">C</div>
+    <div>
+      <h2>Command — Пульт управления + Вентилятор + Undo</h2>
+      <p>Задание №4. Луковая архитектура: Application/ICommand.cs — интерфейс команды с Undo; Domain/ — устройства (Light, Stereo, CeilingFan, GarageDoor); Infrastructure/ — команды (LightOnCommand, FanHighCommand и др.) и RemoteControl (Invoker); Program.cs — API. Реализован стек отмены: каждая команда сохраняет предыдущее состояние.</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="diagram-wrap">
+        <h3>Структура</h3>
+        <div class="uml-row">
+          <div class="uml-box uml-interface">
+            <div class="uml-header">«interface» ICommand</div>
+            <div class="uml-body">
+              <div>+ Execute(): void</div>
+              <div>+ Undo(): void  ← новое</div>
+            </div>
+          </div>
+          <div class="uml-box uml-context">
+            <div class="uml-header">RemoteControl (Invoker)</div>
+            <div class="uml-body">
+              <div>- _onCommands[]</div>
+              <div>- _offCommands[]</div>
+              <div>- _undoStack: Stack ← новое</div>
+              <div>+ OnButton(slot)</div>
+              <div>+ OffButton(slot)</div>
+              <div>+ UndoButton() ← новое</div>
+            </div>
+          </div>
+        </div>
+        <div class="uml-row" style="margin-top:8px">
+          <div class="uml-box uml-concrete">
+            <div class="uml-header">FanHighCommand</div>
+            <div class="uml-body">
+              <div>- _prevSpeed: FanSpeed</div>
+              <div>+ Execute(): SetSpeed(High)</div>
+              <div>+ Undo(): SetSpeed(_prev)</div>
+            </div>
+          </div>
+          <div class="uml-box uml-concrete">
+            <div class="uml-header">CeilingFan (Receiver)</div>
+            <div class="uml-body">
+              <div>+ Speed: FanSpeed</div>
+              <div>Off=0, Low=1, Med=2, High=3</div>
+              <div>+ SetSpeed(FanSpeed)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="highlight-box">
+        <strong>Undo-стек:</strong> при каждом нажатии кнопки команда сохраняется в Stack&lt;ICommand&gt;. 
+        UndoButton() берёт последнюю команду и вызывает Undo(). Для вентилятора — команда запоминает 
+        скорость <em>до</em> выполнения и восстанавливает её.
+      </div>
+    </div>
+    <div>
+      <div class="diagram-wrap">
+        <h3>Слоты пульта управления</h3>
+        <table class="cmd-table">
+          <tr><th>Слот</th><th>ON-команда</th><th>OFF/Undo</th></tr>
+          <tr><td>0</td><td style="color:#f5c518">Гостиная ON</td><td>OFF (toggle)</td></tr>
+          <tr><td>1</td><td style="color:#f5c518">Кухня ON</td><td>OFF (toggle)</td></tr>
+          <tr><td>2</td><td style="color:#06b6d4">Stereo+CD</td><td>Stereo OFF</td></tr>
+          <tr><td>3</td><td style="color:#ef4444">Вентилятор HIGH</td><td>Вентилятор OFF</td></tr>
+          <tr><td>4</td><td style="color:#f59e0b">Вентилятор MED</td><td>Вентилятор OFF</td></tr>
+          <tr><td>5</td><td style="color:#10b981">Вентилятор LOW</td><td>Вентилятор OFF</td></tr>
+          <tr><td>6</td><td style="color:#64748b">— (NoCommand)</td><td>—</td></tr>
+        </table>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header"><span>Infrastructure/RemoteControl.cs · Application/ICommand.cs</span><span class="code-lang">C#</span></div>
+        <pre><span class="kw">private</span> <span class="type">Stack</span>&lt;<span class="type">ICommand</span>&gt; _undoStack = <span class="kw">new</span>();
+
+<span class="kw">public void</span> <span class="fn">OnButton</span>(<span class="type">int</span> slot) {
+  _onCommands[slot].<span class="fn">Execute</span>();
+  _undoStack.<span class="fn">Push</span>(_onCommands[slot]);
+}
+
+<span class="kw">public void</span> <span class="fn">UndoButton</span>() {
+  <span class="kw">if</span> (_undoStack.<span class="prop">Count</span> == <span class="num">0</span>) <span class="kw">return</span>;
+  _undoStack.<span class="fn">Pop</span>().<span class="fn">Undo</span>();  <span class="cm">// ← последняя команда</span>
+}
+
+<span class="cm">// Вентилятор запоминает предыдущую скорость</span>
+<span class="kw">public class</span> <span class="type">FanHighCommand</span> : <span class="type">ICommand</span> {
+  <span class="type">FanSpeed</span> _prevSpeed;
+  <span class="kw">public void</span> <span class="fn">Execute</span>() {
+    _prevSpeed = _fan.<span class="prop">Speed</span>;   <span class="cm">// сохраняем</span>
+    _fan.<span class="fn">SetSpeed</span>(<span class="type">FanSpeed</span>.High);
+  }
+  <span class="kw">public void</span> <span class="fn">Undo</span>() =>
+    _fan.<span class="fn">SetSpeed</span>(_prevSpeed);  <span class="cm">// восстанавливаем</span>
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Раздел: задание 5 (State) -->
+<div class="panel" id="tab4">
+  <div class="section-header">
+    <div class="pattern-icon">S</div>
+    <div>
+      <h2>State — Поведение монстра в игре</h2>
+      <p>Задание №5. Луковая архитектура: Application/IMonsterState.cs — интерфейс состояния; Domain/Monster.cs — контекст (Context); Infrastructure/ — конкретные состояния (IdleState, PatrolState, ChaseState, AttackState, DeadState); Program.cs — API. Монстр делегирует обработку событий текущему состоянию.</p>
+    </div>
+  </div>
+
+  <div class="diagram-wrap">
+    <h3>Диаграмма состояний</h3>
+    <div class="state-machine">
+      <div class="state-node idle">Idle<br><small>ожидание</small></div>
+      <div style="align-self:center;color:var(--muted);font-size:0.7rem;text-align:center">Tick()<br>→</div>
+      <div class="state-node patrol">Patrol<br><small>патруль</small></div>
+      <div style="align-self:center;color:var(--muted);font-size:0.7rem;text-align:center">PlayerSpotted<br>→</div>
+      <div class="state-node chase">Chase<br><small>преследование</small></div>
+      <div style="align-self:center;color:var(--muted);font-size:0.7rem;text-align:center">PlayerClose<br>→</div>
+      <div class="state-node attack">Attack<br><small>атака</small></div>
+    </div>
+    <div style="text-align:center;margin:8px 0;color:var(--muted);font-size:0.7rem">
+      Из любого состояния: HandleKilled() → Dead
+    </div>
+    <div class="state-machine" style="margin-top:0">
+      <div class="state-node dead">Dead<br><small>мёртв</small></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="diagram-wrap">
+      <h3>Таблица переходов</h3>
+      <div class="transitions">
+        <div class="transition-row">
+          <span class="from">Idle</span>
+          <span class="event">Tick()</span>
+          <span class="to">→ Patrol</span>
+        </div>
+        <div class="transition-row">
+          <span class="from">Idle / Patrol</span>
+          <span class="event">PlayerSpotted()</span>
+          <span class="to">→ Chase</span>
+        </div>
+        <div class="transition-row">
+          <span class="from">Idle / Patrol / Chase</span>
+          <span class="event">PlayerClose()</span>
+          <span class="to">→ Attack</span>
+        </div>
+        <div class="transition-row">
+          <span class="from">Chase / Attack</span>
+          <span class="event">PlayerLost()</span>
+          <span class="to">→ Patrol</span>
+        </div>
+        <div class="transition-row">
+          <span class="from">Attack</span>
+          <span class="event">PlayerFar()</span>
+          <span class="to">→ Chase</span>
+        </div>
+        <div class="transition-row">
+          <span class="from">Любое</span>
+          <span class="event">Killed()</span>
+          <span class="to">→ Dead</span>
+        </div>
+        <div class="transition-row">
+          <span class="from">Dead</span>
+          <span class="event">Любое событие</span>
+          <span class="to">→ Dead (нет реакции)</span>
+        </div>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header"><span>Application/IMonsterState.cs · Infrastructure/ChaseState.cs</span><span class="code-lang">C#</span></div>
+      <pre><span class="kw">public interface</span> <span class="type">IMonsterState</span> {
+  <span class="type">string</span> <span class="prop">StateName</span> { <span class="kw">get</span>; }
+  <span class="kw">void</span> <span class="fn">HandlePlayerSpotted</span>(<span class="type">Monster</span> m);
+  <span class="kw">void</span> <span class="fn">HandlePlayerClose</span>(<span class="type">Monster</span> m);
+  <span class="kw">void</span> <span class="fn">HandlePlayerLost</span>(<span class="type">Monster</span> m);
+  <span class="kw">void</span> <span class="fn">HandlePlayerFar</span>(<span class="type">Monster</span> m);
+  <span class="kw">void</span> <span class="fn">HandleKilled</span>(<span class="type">Monster</span> m);
+  <span class="kw">void</span> <span class="fn">HandlePatrolTick</span>(<span class="type">Monster</span> m);
+}
+
+<span class="kw">public class</span> <span class="type">ChaseState</span> : <span class="type">IMonsterState</span> {
+  <span class="kw">public string</span> <span class="prop">StateName</span> => <span class="str">"Chase"</span>;
+
+  <span class="kw">public void</span> <span class="fn">HandlePlayerClose</span>(<span class="type">Monster</span> m) {
+    Console.<span class="fn">WriteLine</span>(<span class="str">"Догнал! Атакую!"</span>);
+    m.<span class="fn">SetState</span>(<span class="kw">new</span> <span class="type">AttackState</span>());   <span class="cm">// ← переход</span>
+  }
+
+  <span class="kw">public void</span> <span class="fn">HandlePlayerLost</span>(<span class="type">Monster</span> m) {
+    Console.<span class="fn">WriteLine</span>(<span class="str">"Потерял, патрулирую"</span>);
+    m.<span class="fn">SetState</span>(<span class="kw">new</span> <span class="type">PatrolState</span>());
+  }
+
+  <span class="kw">public void</span> <span class="fn">HandleKilled</span>(<span class="type">Monster</span> m) =>
+    m.<span class="fn">SetState</span>(<span class="kw">new</span> <span class="type">DeadState</span>());
+}</pre>
+    </div>
+  </div>
+</div>
+
+</div><!-- container -->
+
+<script>
+function showTab(n) {
+  document.querySelectorAll('.panel').forEach((p,i) => p.classList.toggle('active', i===n));
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===n));
+}
+</script>
+</body>
+</html>

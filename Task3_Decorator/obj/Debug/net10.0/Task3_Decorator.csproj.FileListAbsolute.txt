@@ -1,0 +1,14 @@
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/bin/Debug/net10.0/Task3_Decorator
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/bin/Debug/net10.0/Task3_Decorator.deps.json
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/bin/Debug/net10.0/Task3_Decorator.runtimeconfig.json
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/bin/Debug/net10.0/Task3_Decorator.dll
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/bin/Debug/net10.0/Task3_Decorator.pdb
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/obj/Debug/net10.0/Task3_Decorator.GeneratedMSBuildEditorConfig.editorconfig
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/obj/Debug/net10.0/Task3_Decorator.AssemblyInfoInputs.cache
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/obj/Debug/net10.0/Task3_Decorator.AssemblyInfo.cs
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/obj/Debug/net10.0/Task3_Decorator.csproj.CoreCompileInputs.cache
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/obj/Debug/net10.0/Task3_Decorator.dll
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/obj/Debug/net10.0/refint/Task3_Decorator.dll
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/obj/Debug/net10.0/Task3_Decorator.pdb
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/obj/Debug/net10.0/Task3_Decorator.genruntimeconfig.cache
+/Users/i.motorin/Documents/МГТУ/Паттерное программирование/files/Task3_Decorator/obj/Debug/net10.0/ref/Task3_Decorator.dll
